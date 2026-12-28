@@ -185,22 +185,24 @@ let nb=2,gameK=0,subj=0,lastSubj=-1;
 const solo=()=>nb===1;
 let ai=false,qid=0,err="";const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-400)))}catch{}};
 const history_=load("ttd_q"),norm=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
-// Question neuve écrite par l'IA ; null si indisponible
 const PROXY_URL="https://tik-tak-quizz-proxy.sci-ametz-lurra.workers.dev";
+const hasProxy=()=>navigator.onLine&&/^https:\/\/.+\.workers\.dev\/?$/.test(PROXY_URL);
+// Question neuve écrite par l'IA ou banque locale ; null si indisponible
 async function aiQuestion(level,k){
  const langCode=["fr","en","eu","us","es"][lang];
  const bank=await sampler,list=bank?.[langCode]?.[level]?.[S[k]]||[];
- let x=null;
+ let x=null;err="";
  if(list.length){
   const used=item=>history_.some(h=>h.startsWith(item.q+" → ")),fresh=list.filter(item=>!used(item));
   x=any(fresh.length?fresh:list);
- }else if(navigator.onLine&&PROXY_URL.startsWith("https://")){
+ }else if(hasProxy()){
   try{
-   const r=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:langCode,level,theme:S[k]})});
+   const r=await fetch(PROXY_URL.replace(/\/$/,""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:langCode,level,theme:S[k]})});
    if(r.ok)x=await r.json();
-  }catch{}
- }
- if(!x){err="pas_de_question";return null}
+   else err="proxy_"+r.status;
+  }catch{err="proxy_reseau"}
+ }else{err="pas_de_question"}
+ if(!x||!x.q||!x.good||!Array.isArray(x.bad)||x.bad.length<3){err||="pas_de_question";return null}
  history_.push(x.q+" → "+x.good);save("ttd_q",history_);why=x.why||"";
  return[x.q,String(x.good),mix([x.good,...x.bad].map(String))];
 }
@@ -449,7 +451,7 @@ function newRound(){
 $("again").onclick=newRound;
 $("reset").onclick=()=>show("s3");
 paint();
-sampler.then(x=>ai=!!x);
+sampler.then(x=>ai=!!x||hasProxy());
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 const RULES=[["Les règles","Gagner la manche rapporte 1 point.","Le gagnant répond à un défi : réussi, il transforme et marque 1 point de plus.","Le perdant répond aussi : réussi, rien ne change ; raté, l’adversaire marque 1 point.","Match nul : chacun a un défi ; réussi, +1 pour soi ; raté, +1 pour l’adversaire.","Joker : retirer 1, 2 ou 3 mauvaises réponses coûte autant de points, une seule fois par défi.","Contre l’ordinateur, seul le joueur a des défis.","Le joueur qui commence choisit le thème."],
 ["Rules","Winning the round gives 1 point.","The winner takes a challenge: if right, 1 extra point.","The loser takes one too: if right, nothing changes; if wrong, the opponent gets 1 point.","Draw: each takes a challenge; right, +1 for you; wrong, +1 for the opponent.","Joker: removing 1, 2 or 3 wrong answers costs as many points, once per challenge.","Against the computer, only you get challenges.","The starting player picks the theme."],
