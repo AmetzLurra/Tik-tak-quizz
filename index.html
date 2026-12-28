@@ -186,10 +186,21 @@ const solo=()=>nb===1;
 let ai=false,qid=0,err="";const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-400)))}catch{}};
 const history_=load("ttd_q"),norm=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 // Question neuve écrite par l'IA ; null si indisponible
+const PROXY_URL="https://tik-tak-quizz-proxy.sci-ametz-lurra.workers.dev";
 async function aiQuestion(level,k){
- const bank=await sampler,list=bank?.[["fr","en","eu","us","es"][lang]]?.[level]?.[S[k]]||[];
- if(!list.length){err="pas_de_question";return null}
- const used=x=>history_.some(h=>h.startsWith(x.q+" → ")),fresh=list.filter(x=>!used(x)),x=any(fresh.length?fresh:list);
+ const langCode=["fr","en","eu","us","es"][lang];
+ const bank=await sampler,list=bank?.[langCode]?.[level]?.[S[k]]||[];
+ let x=null;
+ if(list.length){
+  const used=item=>history_.some(h=>h.startsWith(item.q+" → ")),fresh=list.filter(item=>!used(item));
+  x=any(fresh.length?fresh:list);
+ }else if(navigator.onLine&&PROXY_URL.startsWith("https://")){
+  try{
+   const r=await fetch(PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:langCode,level,theme:S[k]})});
+   if(r.ok)x=await r.json();
+  }catch{}
+ }
+ if(!x){err="pas_de_question";return null}
  history_.push(x.q+" → "+x.good);save("ttd_q",history_);why=x.why||"";
  return[x.q,String(x.good),mix([x.good,...x.bad].map(String))];
 }
