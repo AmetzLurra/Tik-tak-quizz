@@ -1,0 +1,220 @@
+{
+  "fr": {
+    "0": {
+      "Maths": [
+        {
+          "q": "3 + 4",
+          "good": "7",
+          "bad": [
+            "6",
+            "8",
+            "9"
+          ],
+          "why": "3, puis 4 de plus : 4, 5, 6, 7."
+        }
+      ],
+      "Histoire": [
+        {
+          "q": "Qui vivait dans les châteaux forts ?",
+          "good": "Les seigneurs",
+          "bad": [
+            "Les dinosaures",
+            "Les astronautes",
+            "Les pharaons"
+          ],
+          "why": "Au Moyen Âge, le seigneur habitait le château et protégeait ses terres."
+        },
+        {
+          "q": "Qui construisait les pyramides en Égypte ?",
+          "good": "Les Égyptiens",
+          "bad": [
+            "Les Vikings",
+            "Les chevaliers",
+            "Les cow-boys"
+          ],
+          "why": "Les Égyptiens de l’Antiquité ont bâti les pyramides pour les pharaons."
+        },
+        {
+          "q": "Quel animal n’a jamais existé en même temps que l’homme ?",
+          "good": "Le diplodocus",
+          "bad": [
+            "Le cheval",
+            "Le chien",
+            "Le mouton"
+          ],
+          "why": "Les dinosaures ont disparu bien avant l’apparition des humains."
+        },
+        {
+          "q": "Comment appelle-t-on un roi de l’Égypte antique ?",
+          "good": "Un pharaon",
+          "bad": [
+            "Un empereur",
+            "Un président",
+            "Un pirate"
+          ],
+          "why": "Le pharaon était le souverain de l’Égypte antique."
+        },
+        {
+          "q": "Quelle arme utilisait un chevalier au Moyen Âge ?",
+          "good": "Une épée",
+          "bad": [
+            "Un laser",
+            "Un téléphone",
+            "Une fusée"
+          ],
+          "why": "Les chevaliers portaient armure, bouclier et épée."
+        },
+        {
+          "q": "Quel outil préhistorique servait à couper ?",
+          "good": "Un silex taillé",
+          "bad": [
+            "Une cuillère",
+            "Une agrafeuse",
+            "Un stylo"
+          ],
+          "why": "À la Préhistoire, on taillait la pierre comme le silex."
+        },
+        {
+          "q": "Où s’abritaient souvent les humains de la Préhistoire ?",
+          "good": "Dans des grottes",
+          "bad": [
+            "Dans des fusées",
+            "Dans des métros",
+            "Dans des hôtels"
+          ],
+          "why": "Les grottes offraient un abri naturel contre le froid et les bêtes."
+        },
+        {
+          "q": "Qu’a découvert l’humanité pour se chauffer et cuire ?",
+          "good": "Le feu",
+          "bad": [
+            "L’électricité",
+            "La radio",
+            "Le Wi-Fi"
+          ],
+          "why": "La maîtrise du feu a changé la vie quotidienne à la Préhistoire."
+        },
+        {
+          "q": "Qui peignait des bisons sur les parois de Lascaux ?",
+          "good": "Des préhistoriques",
+          "bad": [
+            "Des marins",
+            "Des robots",
+            "Des facteurs"
+          ],
+          "why": "La grotte de Lascaux conserve des peintures rupestres préhistoriques."
+        },
+        {
+          "q": "Quel moyen de transport n’existait pas au Moyen Âge ?",
+          "good": "L’avion",
+          "bad": [
+            "Le cheval",
+            "La charrette",
+            "Le bateau"
+          ],
+          "why": "L’avion est une invention moderne, bien après le Moyen Âge."
+        },
+        {
+          "q": "Comment appelle-t-on le temps très long avant l’écriture ?",
+          "good": "La Préhistoire",
+          "bad": [
+            "L’Antiquité",
+            "Le futur",
+            "La semaine"
+          ],
+          "why": "L’Histoire commence avec l’invention de l’écriture ; avant, c’est la Préhistoire."
+        },
+        {
+          "q": "Quel vêtement protégeait le corps d’un chevalier ?",
+          "good": "Une armure",
+          "bad": [
+            "Un maillot",
+            "Un pyjama",
+            "Un tablier"
+          ],
+          "why": "L’armure en métal protégeait le chevalier pendant les combats."
+        },
+        {
+          "q": "Quelle fête célèbre la fin de la guerre en France le 8 mai ?",
+          "good": "La victoire de 1945",
+          "bad": [
+            "Noël",
+            "La Toussaint",
+            "Le Nouvel An"
+          ],
+          "why": "Le 8 mai commémore la fin de la Seconde Guerre mondiale en Europe."
+        },
+        {
+          "q": "Que fête-t-on en France le 14 juillet ?",
+          "good": "La fête nationale",
+          "bad": [
+            "La rentrée",
+            "La Saint-Valentin",
+            "Pâques"
+          ],
+          "why": "Le 14 juillet est le jour de la fête nationale française."
+        },
+        {
+          "q": "Qui était Jeanne d’Arc ?",
+          "good": "Une héroïne",
+          "bad": [
+            "Une astronaute",
+            "Une reine d’Égypte",
+            "Une chanteuse"
+          ],
+          "why": "Jeanne d’Arc est une figure célèbre de l’histoire de France au XVe siècle."
+        },
+        {
+          "q": "Quel objet servait à écrire avant le stylo à bille ?",
+          "good": "Une plume",
+          "bad": [
+            "Une tablette",
+            "Une souris",
+            "Un laser"
+          ],
+          "why": "On a longtemps écrit avec des plumes trempées dans l’encre."
+        },
+        {
+          "q": "Quel monument de Paris a été construit pour 1889 ?",
+          "good": "La tour Eiffel",
+          "bad": [
+            "Le Colisée",
+            "Le Parthénon",
+            "Stonehenge"
+          ],
+          "why": "La tour Eiffel a été édifiée pour l’Exposition universelle de 1889."
+        },
+        {
+          "q": "Que trouve-t-on autour de nombreux châteaux forts ?",
+          "good": "Des douves",
+          "bad": [
+            "Des pistes de ski",
+            "Des parkings",
+            "Des ascenseurs"
+          ],
+          "why": "Les douves, souvent remplies d’eau, gênaient l’approche des assaillants."
+        },
+        {
+          "q": "Quel métier travaillait le fer pour les chevaliers ?",
+          "good": "Le forgeron",
+          "bad": [
+            "Le boulanger",
+            "Le pilote",
+            "Le facteur"
+          ],
+          "why": "Le forgeron façonnait le métal chaud pour les armes et armures."
+        },
+        {
+          "q": "En quelle année Neil Armstrong a-t-il marché sur la Lune ?",
+          "good": "En 1969",
+          "bad": [
+            "En 1492",
+            "En 1789",
+            "En 1066"
+          ],
+          "why": "Apollo 11 s’est posé sur la Lune en juillet 1969."
+        }
+      ]
+    }
+  }
+}
