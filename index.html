@@ -142,7 +142,7 @@ select{margin-top:8px!important;padding:7px!important}
 .brand .w1{font-size:min(9vw,5.5vh,44px);letter-spacing:.32em;margin-right:-.32em}
 .brand .w2{font-size:min(19vw,10vh,88px);font-weight:900;letter-spacing:.08em;margin-right:-.08em;background:linear-gradient(100deg,#6d5dfc,#d9388f 55%,#e8860c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dev-logo{display:inline-flex;align-items:baseline;gap:1px;padding:2px 8px;border-radius:999px;background:#6d5dfc1c;border:1px solid #6d5dfc55;font-weight:800;letter-spacing:.02em;vertical-align:middle}
-.dev-logo .hi{font-size:1.35em;font-weight:900;line-height:1;color:#6d5dfc}
+.dev-logo .hi{font-size:1.35em;font-weight:900;line-height:1;color:#18945a}
 .dev-logo .sub{font-size:.72em;opacity:.85}
 #s3,#s4{display:flex;flex-direction:column;min-height:calc(100vh - 22px);min-height:calc(100dvh - 22px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #s3>.main,#s4>.main{flex:none}
@@ -183,7 +183,7 @@ select{margin-top:8px!important;padding:7px!important}
 </section>
 </main>
 <script>
-const APP_VERSION="v1.0.5";
+const APP_VERSION="v1.0.6";
 const C=[["rouge","#e0364c"],["bleu","#2672e8"],["vert","#18945a"],["orange","#e8760c"],["violet","#8a45d1"],["rose","#d9388f"]];
 const P=[{c:0},{c:1}],$=id=>document.getElementById(id);
 $("ver").textContent=APP_VERSION;
@@ -207,8 +207,6 @@ let queue=[],sol,timer;
 let nb=2,gameK=0,subj=0,lastSubj=-1;
 const solo=()=>nb===1;
 let ai=false,qid=0,err="";
-const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-400)))}catch{}};
-const history_=load("ttd_q");
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
 const TTQ_RECENT_KEY="ttq_recent_questions_v2";
 function loadBucket(langCode,theme,level){
@@ -252,14 +250,8 @@ const hasProxy=()=>navigator.onLine&&/^https:\/\/.+\.workers\.dev\/?$/.test(PROX
 async function aiQuestion(level,k){
  const langCode=["fr","en","eu","us","es"][lang];
  const theme=S[k];
- const bank=await sampler,list=bank?.[langCode]?.[level]?.[theme]||[];
  let x=null;err="";
- if(list.length){
-  const used=item=>history_.some(h=>h.startsWith(item.q+" → ")),fresh=list.filter(item=>!used(item));
-  const cand=any(fresh.length?fresh:list);
-  x=validateUniqueChoices(cand);
- }
- if(!x&&hasProxy()){
+ if(hasProxy()){
   const bucket=loadBucket(langCode,theme,level);
   const seen=new Set(bucket.q.map(norm));
   for(let attempt=0;attempt<2;attempt++){
@@ -280,9 +272,8 @@ async function aiQuestion(level,k){
     if(!seen.has(norm(valid.q))||attempt===1)break;
    }catch{err="proxy_reseau";x=null;break}
   }
- }else if(!x){err="pas_de_question"}
+ }else{err="proxy_reseau"}
  if(!x){err||="pas_de_question";return null}
- history_.push(x.q+" → "+x.good);save("ttd_q",history_);
  saveBucket(langCode,theme,level,x.q,x.type);
  why=x.why||"";
  return[x.q,x.good,mix([x.good,...x.bad])];
@@ -314,7 +305,6 @@ async function ask(){
   j.onclick=()=>{const i=queue[0];if(score[i]<n)return;mix([...$("choices").children].filter(b=>b.textContent!==sol)).slice(0,n).forEach(b=>{b.disabled=true;b.style.visibility="hidden"});score[i]-=n;showScore();jokers.forEach(x=>x.disabled=true);j.classList.add("used")}});
 }
 let ex=0,asked;
-const sampler=fetch("questions.json").then(r=>r.ok?r.json():null).catch(()=>null);
 let why="";
 function explain(){const w=$("why");w.hidden=false;w.textContent="💡 "+(why||asked[0]+" → "+sol)}
 function answer(v){
@@ -531,7 +521,9 @@ function newRound(){
 $("again").onclick=newRound;
 $("reset").onclick=()=>show("s3");
 paint();
-sampler.then(x=>ai=!!x||hasProxy());
+ai=hasProxy();
+addEventListener("online",()=>ai=hasProxy());
+addEventListener("offline",()=>ai=false);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 const RULES=[["Les règles","Gagner la manche rapporte 1 point.","Le gagnant répond à un défi : réussi, il transforme et marque 1 point de plus.","Le perdant répond aussi : réussi, rien ne change ; raté, l’adversaire marque 1 point.","Match nul : chacun a un défi ; réussi, +1 pour soi ; raté, +1 pour l’adversaire.","Joker : retirer 1, 2 ou 3 mauvaises réponses coûte autant de points, une seule fois par défi.","Contre l’ordinateur, seul le joueur a des défis.","Le joueur qui commence choisit le thème."],
 ["Rules","Winning the round gives 1 point.","The winner takes a challenge: if right, 1 extra point.","The loser takes one too: if right, nothing changes; if wrong, the opponent gets 1 point.","Draw: each takes a challenge; right, +1 for you; wrong, +1 for the opponent.","Joker: removing 1, 2 or 3 wrong answers costs as many points, once per challenge.","Against the computer, only you get challenges.","The starting player picks the theme."],
