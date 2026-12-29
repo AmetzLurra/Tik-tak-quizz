@@ -47,6 +47,10 @@ input{clear:both;width:100%;font:inherit;font-size:20px;font-weight:800;padding:
 #arena .g{display:grid;gap:6px}#arena .duel button{height:150px;font-size:24px;border-width:6px}#arena .go button{background:#18945a;color:#fff}
 .home{min-height:85vh;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
 h2{text-align:center}
+.theme-player{display:flex;align-items:center;gap:14px;margin:8px 0 16px;padding:12px 16px;border:3px solid;border-radius:20px;background:var(--card);box-shadow:0 8px 22px #1b2a5e22;text-align:left}
+.theme-player-logo{flex:none;width:62px;height:62px;display:grid;place-items:center;border-radius:20px;color:#fff;font-size:30px;font-weight:900;box-shadow:0 5px 12px #0003}
+.theme-player h2{margin:0;text-align:left;font-size:clamp(30px,8vw,42px);line-height:1.05;font-weight:900;overflow-wrap:anywhere}
+.theme-player p{margin:5px 0 0;font-size:16px;font-weight:700;opacity:.75}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tiles button{font:800 17px system-ui;color:#fff;background:#2672e8;border:0;border-radius:16px;padding:16px 6px;box-shadow:0 4px 0 #0003}
 .tiles button:nth-child(3n+2){background:#e0364c}.tiles button:nth-child(3n){background:#b45c08}
@@ -169,7 +173,7 @@ select{margin-top:8px!important;padding:7px!important}
 <section id="s5" hidden><h2 id="rt"></h2><ul id="rules"></ul><button class="main" data-go="s1">OK</button></section>
 <section id="s2" hidden><h2>Les joueurs</h2><div id="players"></div><p id="err" role="alert"></p><button class="main" id="start">Suivant</button><button class="main alt" data-go="s1">Retour</button></section>
 <section id="s3" hidden><h2>Choisissez le jeu</h2><div class="tiles" id="games"></div><button class="main alt" data-go="s2">Retour</button></section>
-<section id="s4" hidden><h2 id="chooser"></h2><div class="tiles" id="subjects"></div><button class="main alt" data-go="s3">Changer de jeu</button></section>
+<section id="s4" hidden><div class="theme-player"><span id="chooser-logo" class="theme-player-logo" aria-hidden="true"></span><div><h2 id="chooser-name"></h2><p id="chooser-prompt"></p></div></div><div class="tiles" id="subjects"></div><button class="main alt" data-go="s3">Changer de jeu</button></section>
 <section id="game" hidden>
 <div id="score"></div>
 <p id="status" aria-live="polite"></p>
@@ -519,7 +523,7 @@ function label(n,i){return !n||/^(Joueur|Player|Jokalari|Jugador) [12]$/i.test(n
 function newRound(){
  if(!ai)return play_(0);
  if(solo()&&first===1)return play_(randomSubj());
- show("s4");name($("chooser"),P[first]);$("chooser").textContent=P[first].name+tr(", choisis le défi");$("subjects").replaceChildren();
+ show("s4");const chooser=P[first],chooserColor=C[chooser.c][1];name($("chooser-name"),chooser);$("chooser-logo").textContent=label(chooser.name,first);$("chooser-logo").style.background=chooserColor;$("s4").querySelector(".theme-player").style.borderColor=chooserColor;$("chooser-prompt").textContent=tr(", choisis le défi");$("subjects").replaceChildren();
  SI.forEach((ic,k)=>{tile("subjects",ic,tr(S[k]),()=>play_(k));$("subjects").lastChild.disabled=!isFree(k)});
  tile("subjects","🎲",tr("Aléatoire"),()=>play_(randomSubj()),"rand");
  fit();
