@@ -167,49 +167,66 @@ const P=[{c:0},{c:1}],$=id=>document.getElementById(id);
 let cells,turn,over,first=0,score=[0,0];
 const L=["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Terminale (Bac)"];
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),any=a=>a[r(0,a.length-1)],g=(a,b)=>b?g(b,a%b):a;
-const S=["Maths","Histoire","Géographie","Orthographe","Anglais","Biologie","Physique","Sport (règles)","Géométrie"];
-S.splice(4,1);S.push("Actualité","Musique","Cinéma");S[4]="Nature";S[6]="Sport";
+const S=["Maths","Histoire","Géographie","Orthographe","Nature","Physique","Sport","Géométrie"];
+const SI=["🔢","🏰","🌍","✏️","🌿","⚡","⚽","📐"];
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 let lang=0;
 const T=(...a)=>a[[0,1,2,1,1][lang]];
 const D={"Version":["Version","Bertsioa"],"Développeurs :":["Developers:","Garatzaileak:"],"Combien de joueurs ?":["How many players?","Zenbat jokalari?"],"1 joueur":["1 player","Jokalari 1"],"2 joueurs":["2 players","2 jokalari"],"Les joueurs":["Players","Jokalariak"],"Suivant":["Next","Hurrengoa"],"Retour":["Back","Itzuli"],"Choisissez le jeu":["Choose the game","Aukeratu jokoa"],"Changer de jeu":["Change game","Aldatu jokoa"],"Manche suivante":["Next round","Hurrengo txanda"],"Accueil":["Home","Hasiera"],"Joueur ":["Player ","Jokalari "],
 " gagne !":[" wins!"," irabazle!"]," 1 point.":[" 1 point."," Puntu 1."],"Match nul":["Draw","Berdinketa"],"Au tour de ":["Turn: ","Txanda: "]," (paires : ":[" (pairs: "," (bikoteak: "],"3 manches gagnantes":["First to 3 wins","3 irabazi behar dira"],"Cachez l’écran. ":["Hide the screen. ","Ezkutatu pantaila. "],"Choix de ":["Choosing: ","Aukeratzen: "]," contre ":[" vs "," vs "],"Retirer ":["Remove ","Kendu "]," (la dernière fait perdre)":[" (last one loses)"," (azkena hartzen duenak galtzen du)"],"Défi de ":["Challenge: ","Erronka: "],"Bravo !":["Well done!","Oso ondo!"],"Raté, la réponse était ":["Wrong, the answer was ","Huts! Erantzuna: "]," 1 point pour ":[" 1 point for "," Puntu 1: "],"Défi suivant":["Next challenge","Hurrengo erronka"],", choisis le défi":[", choose the challenge",", aukeratu erronka"],"Aléatoire":["Random","Ausaz"],"Choisissez deux noms différents.":["Choose two different names.","Aukeratu bi izen desberdin."],
 "✊ Pierre":["✊ Rock","✊ Harria"],"✋ Feuille":["✋ Paper","✋ Papera"],"✌️ Ciseaux":["✌️ Scissors","✌️ Artaziak"],"Morpion":["Tic-tac-toe","Hiru lerroan"],"Puissance 4":["Connect Four","Lau lerroan"],"Memory":["Memory","Memoria"],"Pierre-feuille-ciseaux":["Rock paper scissors","Harria, papera, artaziak"],"Allumettes":["Matchsticks","Pospoloak"],"Nombre mystère":["Mystery number","Zenbaki ezkutua"],"Plus grand !":["Higher!","Handiagoa!"],"Plus petit !":["Lower!","Txikiagoa!"],
-"Maths":["Maths","Matematika"],"IA indisponible : pas de défi.":["AI unavailable: no challenge.","AA ez dago: erronkarik ez."],"Retirer":["Remove","Kendu"],"Retirer des réponses":["Remove answers","Kendu erantzunak"],"Points et carrés":["Dots and boxes","Puntuak eta laukiak"],"Reversi":["Reversi","Reversi"],"À toi de jouer":["Your turn","Zure txanda"],"MATCH NUL":["DRAW","BERDINKETA"],"GAGNANT":["WINNER","IRABAZLE"],"PERDANT":["LOSER","GALTZAILE"],"Réussi : +1 pour toi. Raté : +1 pour {o}.":["Right: +1 for you. Wrong: +1 for {o}.","Asmatu: +1 zuretzat. Huts: +1 {o}."],"Réussis pour marquer 1 point de plus.":["Answer right to score 1 extra point.","Asmatu beste puntu 1 lortzeko."],"Réussis pour bloquer : si tu rates, +1 pour {o}.":["Answer right to block: if wrong, +1 for {o}.","Asmatu blokeatzeko: huts eginez gero, +1 {o}."],"Question enregistrée : ":["Saved question: ","Gordetako galdera: "],"Nature":["Nature","Natura"],"Sport":["Sport","Kirola"],"Musique":["Music","Musika"],"Cinéma":["Cinema","Zinema"],"Pas de point en plus.":["No extra point.","Punturik ez."],"🃏 Retirer une mauvaise réponse (−1 point)":["🃏 Remove a wrong answer (−1 point)","🃏 Kendu erantzun oker bat (−1 puntu)"],"Actualité":["News","Albisteak"],"Question en préparation…":["Preparing the question…","Galdera prestatzen…"],"Thème indisponible, question d’histoire : ":["Theme unavailable, history question: ","Gaia ez dago, historiako galdera: "],"Histoire":["History","Historia"],"Géographie":["Geography","Geografia"],"Orthographe":["Spelling","Ortografia"],"Biologie":["Biology","Biologia"],"Physique":["Physics","Fisika"],"Sport (règles)":["Sport (rules)","Kirola (arauak)"],"Géométrie":["Geometry","Geometria"]};
-const ES={"Version":"Versión","Développeurs :":"Desarrolladores:","Combien de joueurs ?":"¿Cuántos jugadores?","1 jugador":"1 jugador","2 jugadores":"2 jugadores","Les jugadores":"Los jugadores","Suivant":"Siguiente","Retour":"Volver","Choisissez le jeu":"Elegid el juego","Changer de jeu":"Cambiar juego","Manche suivante":"Siguiente ronda","Accueil":"Inicio","Joueur ":"Jugador "," gagne !":" ¡gana!"," 1 point.":" 1 punto.","Match nul":"Empate","Au tour de ":"Turno de "," (paires : ":" (parejas: ","3 manches gagnantes":"Gana quien logre 3","Cachez l’écran. ":"Oculta la pantalla. "," contre ":" contra "," (la última fait perdre)":" (la última pierde)","Bravo !":"¡Muy bien!","Raté, la réponse était ":"Fallo, la respuesta era "," 1 point pour ":" 1 punto para ","Défi suivant":"Siguiente reto",", choisis le défi":", elige el reto","Aléatoire":"Al azar","Choisissez deux noms différents.":"Elegid dos nombres distintos.","✊ Pierre":"✊ Piedra","✋ Feuille":"✋ Papel","✌️ Ciseaux":"✌️ Tijeras","Morpion":"Tres en raya","Puissance 4":"Cuatro en raya","Memory":"Memoria","Pierre-feuille-ciseaux":"Piedra, papel, tijera","Allumettes":"Cerillas","Nombre mystère":"Número secreto","Plus grand !":"¡Más alto!","Plus petit !":"¡Más bajo!","Points et carrés":"Puntos y cuadros","Reversi":"Reversi","Maths":"Mates","IA indisponible : pas de défi.":"IA no disponible: sin reto.","Histoire":"Historia","Géographie":"Geografía","Orthographe":"Ortografía","Nature":"Naturaleza","Physique":"Física","Sport":"Deporte","Géométrie":"Geometría","Actualité":"Actualidad","Musique":"Música","Cinéma":"Cine","Retirer":"Quitar","Retirer des réponses":"Quitar respuestas","Pas de point en plus.":"Sin punto extra.","Question en préparation…":"Preparando la pregunta…","Question enregistrée : ":"Pregunta guardada: ","Thème indisponible, question d’histoire : ":"Tema no disponible: ","DÉFI match nul pour":"RETO de empate para","DÉFI offensif pour":"RETO ofensivo para","DÉFI défensif pour":"RETO defensivo para","+1 point":"+1 punto","0 point":"0 puntos","Pas de point":"Sin punto","+1 point pour {o}":"+1 punto para {o}"};
+"Maths":["Maths","Matematika"],"IA indisponible : pas de défi.":["AI unavailable: no challenge.","AA ez dago: erronkarik ez."],"Retirer":["Remove","Kendu"],"Retirer des réponses":["Remove answers","Kendu erantzunak"],"Points et carrés":["Dots and boxes","Puntuak eta laukiak"],"Reversi":["Reversi","Reversi"],"À toi de jouer":["Your turn","Zure txanda"],"MATCH NUL":["DRAW","BERDINKETA"],"GAGNANT":["WINNER","IRABAZLE"],"PERDANT":["LOSER","GALTZAILE"],"Réussi : +1 pour toi. Raté : +1 pour {o}.":["Right: +1 for you. Wrong: +1 for {o}.","Asmatu: +1 zuretzat. Huts: +1 {o}."],"Réussis pour marquer 1 point de plus.":["Answer right to score 1 extra point.","Asmatu beste puntu 1 lortzeko."],"Réussis pour bloquer : si tu rates, +1 pour {o}.":["Answer right to block: if wrong, +1 for {o}.","Asmatu blokeatzeko: huts eginez gero, +1 {o}."],"Question enregistrée : ":["Saved question: ","Gordetako galdera: "],"Nature":["Nature","Natura"],"Sport":["Sport","Kirola"],"Pas de point en plus.":["No extra point.","Punturik ez."],"🃏 Retirer une mauvaise réponse (−1 point)":["🃏 Remove a wrong answer (−1 point)","🃏 Kendu erantzun oker bat (−1 puntu)"],"Question en préparation…":["Preparing the question…","Galdera prestatzen…"],"Thème indisponible, question d’histoire : ":["Theme unavailable, history question: ","Gaia ez dago, historiako galdera: "],"Histoire":["History","Historia"],"Géographie":["Geography","Geografia"],"Orthographe":["Spelling","Ortografia"],"Biologie":["Biology","Biologia"],"Physique":["Physics","Fisika"],"Sport (règles)":["Sport (rules)","Kirola (arauak)"],"Géométrie":["Geometry","Geometria"]};
+const ES={"Version":"Versión","Développeurs :":"Desarrolladores:","Combien de joueurs ?":"¿Cuántos jugadores?","1 joueur":"1 jugador","2 joueurs":"2 jugadores","Les joueurs":"Los jugadores","Suivant":"Siguiente","Retour":"Volver","Choisissez le jeu":"Elegid el juego","Changer de jeu":"Cambiar juego","Manche suivante":"Siguiente ronda","Accueil":"Inicio","Joueur ":"Jugador "," gagne !":" ¡gana!"," 1 point.":" 1 punto.","Match nul":"Empate","Au tour de ":"Turno de "," (paires : ":" (parejas: ","3 manches gagnantes":"Gana quien logre 3","Cachez l’écran. ":"Oculta la pantalla. "," contre ":" contra "," (la dernière fait perdre)":" (la última pierde)","Bravo !":"¡Muy bien!","Raté, la réponse était ":"Fallo, la respuesta era "," 1 point pour ":" 1 punto para ","Défi suivant":"Siguiente reto",", choisis le défi":", elige el reto","Aléatoire":"Al azar","Choisissez deux noms différents.":"Elegid dos nombres distintos.","✊ Pierre":"✊ Piedra","✋ Feuille":"✋ Papel","✌️ Ciseaux":"✌️ Tijeras","Morpion":"Tres en raya","Puissance 4":"Cuatro en raya","Memory":"Memoria","Pierre-feuille-ciseaux":"Piedra, papel, tijera","Allumettes":"Cerillas","Nombre mystère":"Número secreto","Plus grand !":"¡Más alto!","Plus petit !":"¡Más bajo!","Points et carrés":"Puntos y cuadros","Reversi":"Reversi","Maths":"Mates","IA indisponible : pas de défi.":"IA no disponible: sin reto.","Histoire":"Historia","Géographie":"Geografía","Orthographe":"Ortografía","Nature":"Naturaleza","Physique":"Física","Sport":"Deporte","Géométrie":"Geometría","Retirer":"Quitar","Retirer des réponses":"Quitar respuestas","Pas de point en plus.":"Sin punto extra.","Question en préparation…":"Preparando la pregunta…","Question enregistrée : ":"Pregunta guardada: ","Thème indisponible, question d’histoire : ":"Tema no disponible: ","DÉFI match nul pour":"RETO de empate para","DÉFI offensif pour":"RETO ofensivo para","DÉFI défensif pour":"RETO defensivo para","+1 point":"+1 punto","0 point":"0 puntos","Pas de point":"Sin punto","+1 point pour {o}":"+1 punto para {o}"};
 Object.assign(D,{"DÉFI match nul pour":["DRAW CHALLENGE for","BERDINKETA ERRONKA"],"DÉFI offensif pour":["ATTACK CHALLENGE for","ERASO ERRONKA"],"DÉFI défensif pour":["DEFENCE CHALLENGE for","DEFENTSA ERRONKA"],"+1 point":["+1 point","+1 puntu"],"0 point":["0 points","0 puntu"],"Pas de point":["No point","Punturik ez"],"+1 point pour {o}":["+1 point for {o}","+1 puntu {o}"]});
 const tr=t=>lang===4?ES[t]??t:lang&&D[t]?D[t][lang===2?1:0]:t;
 const LV=()=>[L,L.map((_,i)=>"Grade "+(i+1)),["LH 1","LH 2","LH 3","LH 4","LH 5","LH 6","DBH 1","DBH 2","DBH 3","DBH 4","Batx. 1","Batx. 2"],L.map((_,i)=>"Grade "+(i+1)),["1.º Prim.","2.º Prim.","3.º Prim.","4.º Prim.","5.º Prim.","6.º Prim.","1.º ESO","2.º ESO","3.º ESO","4.º ESO","1.º Bach.","2.º Bach."]][lang];
 let queue=[],sol,timer;
 let nb=2,gameK=0,subj=0,lastSubj=-1;
 const solo=()=>nb===1;
-let ai=false,qid=0,err="";const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-400)))}catch{}};
-const history_=load("ttd_q"),norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
-const TTQ_RECENT_KEY="ttq_recent_questions_v1";
-function loadRecent(langCode,theme,level){
+let ai=false,qid=0,err="";
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v.slice(-400)))}catch{}};
+const history_=load("ttd_q");
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+const TTQ_RECENT_KEY="ttq_recent_questions_v2";
+function loadBucket(langCode,theme,level){
  try{
   const raw=JSON.parse(localStorage.getItem(TTQ_RECENT_KEY)||"{}");
   const key=`${langCode}|${theme}|${level}`;
-  return Array.isArray(raw[key])?raw[key]:[];
- }catch{return[]}
+  const b=raw[key];
+  return{q:Array.isArray(b?.q)?b.q:[],t:Array.isArray(b?.t)?b.t:[]};
+ }catch{return{q:[],t:[]}}
 }
-function saveRecent(langCode,theme,level,qText){
+function saveBucket(langCode,theme,level,qText,qType){
  const clean=String(qText||"").trim();
  if(!clean)return;
  try{
   const raw=JSON.parse(localStorage.getItem(TTQ_RECENT_KEY)||"{}");
   const key=`${langCode}|${theme}|${level}`;
-  const list=Array.isArray(raw[key])?raw[key]:[];
+  const b=raw[key]&&typeof raw[key]==="object"?raw[key]:{q:[],t:[]};
   const n=norm(clean);
-  const next=list.filter(x=>norm(x)!==n);
-  next.push(clean);
-  raw[key]=next.slice(-30);
+  b.q=[...b.q.filter(x=>norm(x)!==n),clean].slice(-30);
+  if(qType)b.t=[...b.t.filter(x=>x!==qType),qType].slice(-6);
+  raw[key]=b;
   localStorage.setItem(TTQ_RECENT_KEY,JSON.stringify(raw));
  }catch{}
 }
+function validateUniqueChoices(item){
+ if(!item||!item.q||!item.good||!Array.isArray(item.bad)||item.bad.length<3)return null;
+ const good=String(item.good).trim(),gk=norm(good);
+ if(!gk)return null;
+ const seen=new Set([gk]),bad=[];
+ for(const raw of item.bad){
+  const c=String(raw||"").trim(),k=norm(c);
+  if(!k||seen.has(k))continue;
+  seen.add(k);bad.push(c);
+  if(bad.length===3)break;
+ }
+ if(bad.length<3)return null;
+ return{q:String(item.q).trim(),good,bad,why:String(item.why||"").trim(),type:item.type||""};
+}
 const PROXY_URL="https://tik-tak-quizz-proxy.sci-ametz-lurra.workers.dev";
 const hasProxy=()=>navigator.onLine&&/^https:\/\/.+\.workers\.dev\/?$/.test(PROXY_URL);
-// Question neuve écrite par l'IA ou banque locale ; null si indisponible
+// Question neuve écrite par l'IA (vérifiée côté Worker) ou banque locale ; null si indisponible
 async function aiQuestion(level,k){
  const langCode=["fr","en","eu","us","es"][lang];
  const theme=S[k];
@@ -217,29 +234,32 @@ async function aiQuestion(level,k){
  let x=null;err="";
  if(list.length){
   const used=item=>history_.some(h=>h.startsWith(item.q+" → ")),fresh=list.filter(item=>!used(item));
-  x=any(fresh.length?fresh:list);
- }else if(hasProxy()){
-  const recent=loadRecent(langCode,theme,level);
-  const seen=new Set(recent.map(norm));
+  const cand=any(fresh.length?fresh:list);
+  x=validateUniqueChoices(cand);
+ }
+ if(!x&&hasProxy()){
+  const bucket=loadBucket(langCode,theme,level);
+  const seen=new Set(bucket.q.map(norm));
   for(let attempt=0;attempt<2;attempt++){
    try{
     const r=await fetch(PROXY_URL.replace(/\/$/,""),{
      method:"POST",
      headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({lang:langCode,level,theme,recent:recent.slice(-15)})
+     body:JSON.stringify({lang:langCode,level,theme,recent:bucket.q.slice(-15),recentTypes:bucket.t.slice(-4)})
     });
     if(!r.ok){err="proxy_"+r.status;x=null;break}
-    const cand=await r.json();
-    x=cand;
-    if(!cand?.q||!seen.has(norm(cand.q))||attempt===1)break;
+    const valid=validateUniqueChoices(await r.json());
+    if(!valid){err="choix_invalides";continue}
+    x=valid;
+    if(!seen.has(norm(valid.q))||attempt===1)break;
    }catch{err="proxy_reseau";x=null;break}
   }
- }else{err="pas_de_question"}
- if(!x||!x.q||!x.good||!Array.isArray(x.bad)||x.bad.length<3){err||="pas_de_question";return null}
+ }else if(!x){err="pas_de_question"}
+ if(!x){err||="pas_de_question";return null}
  history_.push(x.q+" → "+x.good);save("ttd_q",history_);
- if(!list.length)saveRecent(langCode,theme,level,x.q);
+ saveBucket(langCode,theme,level,x.q,x.type);
  why=x.why||"";
- return[x.q,String(x.good),mix([x.good,...x.bad].map(String))];
+ return[x.q,x.good,mix([x.good,...x.bad])];
 }
 function banner(i,level){
  const w=$("who"),o=P[1-i].name,role=W===null?0:i===W?1:2;
@@ -247,7 +267,6 @@ function banner(i,level){
  w.style.background=C[P[i].c][1];w.replaceChildren();
  for(const[tag,t,cls]of[["small",tr(title)],["strong",P[i].name],["span","✅ "+tr(good),"ok"],["span","❌ "+tr(bad).replace("{o}",o),"ko"],["small",LV()[level]+" · "+tr(S[subj])]]){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;w.append(e)}
 }
-// Sans IA : pas de défi, les jeux continuent
 function noChallenge(){
  queue=[];ex++;$("quiz").hidden=true;$("game").classList.remove("quizzing");$("again").disabled=false;
  const e=document.createElement("small");e.textContent=tr("IA indisponible : pas de défi.")+" ["+(err||"claude_absent")+"]";$("status").append(e);
@@ -269,7 +288,6 @@ async function ask(){
   j.onclick=()=>{const i=queue[0];if(score[i]<n)return;mix([...$("choices").children].filter(b=>b.textContent!==sol)).slice(0,n).forEach(b=>{b.disabled=true;b.style.visibility="hidden"});score[i]-=n;showScore();jokers.forEach(x=>x.disabled=true);j.classList.add("used")}});
 }
 let ex=0,asked;
-// Banque locale : aucune API, aucune clé
 const sampler=fetch("questions.json").then(r=>r.ok?r.json():null).catch(()=>null);
 let why="";
 function explain(){const w=$("why");w.hidden=false;w.textContent="💡 "+(why||asked[0]+" → "+sol)}
@@ -472,15 +490,15 @@ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>setLang(+b.datase
 setLang(0);
 let used={};
 const U=()=>used[gameK]??=new Set();
-const isFree=k=>k!==8&&(k<8||ai)&&!U().has(k)&&(U().size>0||k!==lastSubj);
+const isFree=k=>!U().has(k)&&(U().size>0||k!==lastSubj);
 const randomSubj=()=>any(S.map((_,k)=>k).filter(isFree));
-function play_(k){subj=lastSubj=k;U().add(k);if(U().size===(ai?S.length-1:8))U().clear();show("game");round()}
+function play_(k){subj=lastSubj=k;U().add(k);if(U().size===S.length)U().clear();show("game");round()}
 function label(n,i){return !n||/^(Joueur|Player|Jokalari|Jugador) [12]$/i.test(n)?String(i+1):n[0].toUpperCase()+n.slice(1,2).toLowerCase()}
 function newRound(){
  if(!ai)return play_(0);
  if(solo()&&first===1)return play_(randomSubj());
  show("s4");name($("chooser"),P[first]);$("chooser").textContent=P[first].name+tr(", choisis le défi");$("subjects").replaceChildren();
- ["🔢","🏰","🌍","✏️","🌿","⚡","⚽","📐","📰","🎵","🎬"].forEach((ic,k)=>{if(k===8)return;tile("subjects",ic,tr(S[k]),()=>play_(k));$("subjects").lastChild.disabled=!isFree(k)});
+ SI.forEach((ic,k)=>{tile("subjects",ic,tr(S[k]),()=>play_(k));$("subjects").lastChild.disabled=!isFree(k)});
  tile("subjects","🎲",tr("Aléatoire"),()=>play_(randomSubj()));
 }
 $("again").onclick=newRound;
