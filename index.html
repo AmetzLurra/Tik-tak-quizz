@@ -390,13 +390,59 @@ function turnText(extra){
 function p4(){
  const v=Array(42).fill(null),d=box("p4");
  const low=c=>{for(let y=5;y>=0;y--)if(v[y*7+c]===null)return y*7+c;return -1};
- const wins=(k,j)=>[[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;for(const s of[1,-1]){let x=k%7+dx*s,y=(k/7|0)+dy*s;while(x>=0&&x<7&&y>=0&&y<6&&v[y*7+x]===j){n++;x+=dx*s;y+=dy*s}}return n>3});
+ const winsAt=(board,k,j)=>[[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;for(const s of[1,-1]){let x=k%7+dx*s,y=(k/7|0)+dy*s;while(x>=0&&x<7&&y>=0&&y<6&&board[y*7+x]===j){n++;x+=dx*s;y+=dy*s}}return n>3});
+ const wins=(k,j)=>winsAt(v,k,j);
+ const order=[3,2,4,1,5,0,6];
+ const land=(board,c)=>{for(let y=5;y>=0;y--)if(board[y*7+c]===null)return y*7+c;return -1};
+ const windows=[];
+ for(let y=0;y<6;y++)for(let x=0;x<7;x++)for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){
+  const cells=Array.from({length:4},(_,i)=>[(x+dx*i),(y+dy*i)]);
+  if(cells.every(([cx,cy])=>cx>=0&&cx<7&&cy>=0&&cy<6))windows.push(cells.map(([cx,cy])=>cy*7+cx));
+ }
+ const evaluate=board=>{
+  let score=0;
+  for(let y=0;y<6;y++)for(let x=0;x<7;x++)if(board[y*7+x]===1)score+=3-Math.abs(3-x);
+  for(const cells of windows){
+   const own=cells.filter(k=>board[k]===1).length,opp=cells.filter(k=>board[k]===0).length,empty=4-own-opp;
+   if(own===3&&empty===1)score+=35;else if(own===2&&empty===2)score+=6;
+   if(opp===3&&empty===1)score-=45;else if(opp===2&&empty===2)score-=5;
+  }
+  return score;
+ };
+ const search=(board,depth,player,alpha,beta)=>{
+  const moves=order.filter(c=>land(board,c)>=0);
+  if(depth===0||!moves.length)return evaluate(board);
+  let best=player===1?-Infinity:Infinity;
+  for(const c of moves){
+   const k=land(board,c);board[k]=player;
+   const value=winsAt(board,k,player)?(player===1?10000+depth:-10000-depth):search(board,depth-1,1-player,alpha,beta);
+   board[k]=null;
+   if(player===1){best=Math.max(best,value);alpha=Math.max(alpha,best)}
+   else{best=Math.min(best,value);beta=Math.min(beta,best)}
+   if(beta<=alpha)break;
+  }
+  return best;
+ };
+ const bestMove=depth=>{
+  let best=-Infinity,choices=[];
+  for(const c of order){
+   const k=land(v,c);if(k<0)continue;v[k]=1;
+   const value=winsAt(v,k,1)?10000+depth:search(v,depth-1,0,-Infinity,Infinity);
+   v[k]=null;
+   if(value>best){best=value;choices=[c]}else if(value===best)choices.push(c);
+  }
+  return any(choices);
+ };
  const cellsEl=v.map((_,k)=>btn(d,"",()=>{if(!bot())drop(k%7)}));
  function drop(c){
   const k=low(c);if(over||k<0)return;v[k]=turn;const e=cellsEl[k];e.style.background=C[P[turn].c][1];e.textContent=label(P[turn].name,turn);
   if(wins(k,turn))return finish(turn);if(!v.includes(null))return finish(null);turn=1-turn;go();
  }
- function go(){turnText();if(bot())later(()=>{const free=[0,1,2,3,4,5,6].filter(c=>low(c)>=0),f=j=>free.find(c=>wins(low(c),j));let c=f(1);if(c===undefined)c=f(0);if(c===undefined)c=any(free.includes(3)?[...free,3,3]:free);drop(c)},500)}
+ function go(){turnText();if(bot())later(()=>{const free=[0,1,2,3,4,5,6].filter(c=>low(c)>=0),f=j=>free.find(c=>wins(low(c),j)),level=+P[0].sel.value;let c=f(1);
+  if(c===undefined&&level>=8)c=bestMove(level>=10?5:4);
+  if(c===undefined&&level<8&&Math.random()<(level<4?.35:.8))c=f(0);
+  if(c===undefined)c=any(free.includes(3)?[...free,3,3]:free);
+  drop(c)},500)}
  go();
 }
 function memory(){
