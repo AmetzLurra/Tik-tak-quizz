@@ -183,7 +183,7 @@ select{margin-top:8px!important;padding:7px!important}
 </section>
 </main>
 <script>
-const APP_VERSION="v1.0.6";
+const APP_VERSION="v1.0.7";
 const C=[["rouge","#e0364c"],["bleu","#2672e8"],["vert","#18945a"],["orange","#e8760c"],["violet","#8a45d1"],["rose","#d9388f"]];
 const P=[{c:0},{c:1}],$=id=>document.getElementById(id);
 $("ver").textContent=APP_VERSION;
@@ -284,8 +284,7 @@ async function aiQuestion(level,k){
  if(!x){err||="pas_de_question";return null}
  history_.push(x.q+" → "+x.good);save("ttd_q",history_);
  saveBucket(langCode,theme,level,x.q,x.type);
- why=x.why||"";
- return[x.q,x.good,mix([x.good,...x.bad])];
+ return[x.q,x.good,mix([x.good,...x.bad]),x.why||""];
 }
 function banner(i,level){
  const w=$("who"),o=P[1-i].name,role=W===null?0:i===W?1:2;
@@ -306,12 +305,31 @@ async function ask(){
  const made=await aiQuestion(level,subj);
  if(id!==qid||round_!==ex)return;
  if(!made)return noChallenge();
- const[t,a,opts]=made;sol=a;asked=[t,L[level]];
+  showMade(made,level);
+}
+function showMade(made,level){
+ const[t,a,opts,explanation= ""]=made;why=explanation;sol=a;asked=[t,L[level]];
  $("q").textContent=t;
  $("choices").replaceChildren(...opts.map(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(o);return b}));
  $("hint").hidden=false;const jokers=[...$("hint").querySelectorAll("button")];
  jokers.forEach(j=>{const n=+j.dataset.j;j.classList.remove("used");j.disabled=score[queue[0]]<n;j.setAttribute("aria-label","−"+n);
   j.onclick=()=>{const i=queue[0];if(score[i]<n)return;mix([...$("choices").children].filter(b=>b.textContent!==sol)).slice(0,n).forEach(b=>{b.disabled=true;b.style.visibility="hidden"});score[i]-=n;showScore();jokers.forEach(x=>x.disabled=true);j.classList.add("used")}});
+}
+function preloadChallenge(){
+ if(!queue.length){$("quiz").hidden=true;$("game").classList.remove("quizzing");$("again").disabled=false;return}
+ const p=P[queue[0]],level=+p.sel.value,id=++qid,round_=++ex;
+ $("quiz").hidden=false;banner(queue[0],level);
+ $("q").textContent=tr("Question en préparation…");$("why").hidden=true;$("game").classList.remove("quizzing");$("res").textContent="";$("next").hidden=true;$("choices").replaceChildren();$("hint").hidden=true;
+ const loading=ai?aiQuestion(level,subj):Promise.resolve(null);
+ clearTimeout(timer);
+ timer=setTimeout(async()=>{
+  if(id!==qid||round_!==ex)return;
+  $("game").classList.add("quizzing");
+  const made=await loading;
+  if(id!==qid||round_!==ex)return;
+  if(!made)return noChallenge();
+  showMade(made,level);
+ },5000);
 }
 let ex=0,asked;
 const sampler=fetch("questions.json").then(r=>r.ok?r.json():null).catch(()=>null);
@@ -378,7 +396,7 @@ function finish(w){
  over=true;W=w;
  if(w===null){say(null,tr("Match nul"));queue=solo()?[0]:[0,1]}
  else{score[w]++;say(w,P[w].name+tr(" gagne !")+" +1");queue=solo()?[0]:[w,1-w]}
- showScore();$("again").disabled=true;ask();
+ showScore();$("again").disabled=true;preloadChallenge();
 }
 const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
 function btn(box,text,fn){const b=document.createElement("button");b.textContent=text;if(fn)b.onclick=fn;box.append(b);return b}
@@ -540,7 +558,7 @@ round=function(){
  [p4,memory,pfc,sticks,guess,dots,rev][k-1]();
 };
 const IC=['<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>','<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3" fill="currentColor"/><circle cx="17" cy="17" r="3"/>','<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M9 3h10a2 2 0 012 2v12"/>','<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.5 15.5M14.5 14.5L20 20M8.5 8.5L12 12"/>','<path d="M5 21l6-13M13 21l6-13" stroke="#f3d19a" stroke-width="2.6"/><ellipse cx="11.6" cy="6" rx="2.2" ry="3.2" transform="rotate(25 11.6 6)" fill="#ff5a3c" stroke="none"/><ellipse cx="19.6" cy="6" rx="2.2" ry="3.2" transform="rotate(25 19.6 6)" fill="#ff5a3c" stroke="none"/>','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>','<path d="M5 5h14v14H5z"/><circle cx="5" cy="5" r="2" fill="currentColor"/><circle cx="19" cy="19" r="2" fill="currentColor"/>','<circle cx="8" cy="12" r="6"/><circle cx="16" cy="12" r="6" fill="currentColor"/>'];
-function show(id){clearTimeout(timer);queue=[];for(const x of["s1","s2","s3","s4","s5","game"])$(x).hidden=x!==id;scrollTo(0,0);fit()}
+function show(id){clearTimeout(timer);qid++;ex++;queue=[];for(const x of["s1","s2","s3","s4","s5","game"])$(x).hidden=x!==id;scrollTo(0,0);fit()}
 function tile(box,icon,label,fn,cls){const b=document.createElement("button"),i=document.createElement("i");if(cls)b.className=cls;if(icon[0]==="<")i.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;else i.textContent=icon;b.append(i,label);b.onclick=fn;$(box).append(b)}
 document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{nb=+b.dataset.n;P[1].box.hidden=solo();paint();show("s2")});
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
