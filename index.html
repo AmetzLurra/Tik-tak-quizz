@@ -3,7 +3,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <title>TIK TAK QUIZZ</title>
-<meta name="claude:search" content="Morpion (tic-tac-toe) à deux sur un même téléphone. Chaque joueur choisit un nom et une couleur, et ce mot coloré sert de pion. Six mini-jeux : morpion, Puissance 4, memory, nombre mystère, pierre-feuille-ciseaux, allumettes. On joue à deux ou contre l’ordinateur, et des défis à 4 réponses, par matière et niveau scolaire, décident des points.">
+<meta name="claude:search" content="Morpion 3D à deux joueurs : une grille 4×4 où les pions 3D s’empilent jusqu’à quatre de haut. Les pions portent les initiales et la couleur des joueurs.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -136,6 +136,26 @@ select{margin-top:8px!important;padding:7px!important}
 .take button i::before{content:"";position:absolute;left:-2px;top:-6px;width:8px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a70,#b81d14)}
 .take button b{flex-basis:100%;font-size:16px}
 #who .ok,#who .ko{background:#fff;border-radius:10px;padding:4px;margin-top:4px;color:#15683f;font-size:16px}#who .ko{color:#a5182c}
+#board{display:block;position:relative;background:transparent;overflow:visible}
+.cube-viewport{position:relative;width:100%;height:clamp(340px,88vw,500px);perspective:1000px;perspective-origin:50% 45%;touch-action:none;user-select:none;cursor:grab}
+.cube-viewport.dragging{cursor:grabbing}
+.cube-stack{position:absolute;left:50%;top:60%;width:min(90vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);transform-style:preserve-3d;will-change:transform}
+#board .cube-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;padding:4px;border:2px solid #6d5dfc;border-radius:4px;background:color-mix(in srgb,var(--card) 20%,transparent);box-shadow:0 4px 10px #10172a55;transform-style:preserve-3d;pointer-events:none}
+#board .cube-grid button{position:relative;aspect-ratio:1;min-width:0;min-height:54px;border:1px solid #fff9;border-radius:8px;padding:0;background:color-mix(in srgb,var(--bg) 35%,transparent);font-size:10px;overflow:visible;cursor:pointer;pointer-events:auto;transform-style:preserve-3d;touch-action:manipulation}
+#board .cube-grid button:disabled{cursor:not-allowed}
+#board .cube-grid button:disabled{opacity:1}
+#board .cube-grid button.win{box-shadow:inset 0 0 0 3px #ffe16b}
+.pawn3d{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:64%;aspect-ratio:1;border:1px solid #ffffffb0;border-radius:50%;background:radial-gradient(ellipse at 29% 21%,#fff 0 1.5%,#ffffffed 2%,#ffffffa8 5%,#ffffff30 11%,transparent 21%),radial-gradient(ellipse at 70% 78%,#050916c9 0%,#11182765 28%,transparent 56%),radial-gradient(circle at 35% 29%,color-mix(in srgb,var(--pawn-color) 45%,white),var(--pawn-color) 53%,color-mix(in srgb,var(--pawn-color) 70%,black));box-shadow:inset -7px -10px 16px #080c18bd,inset 4px 5px 10px #ffffffad,0 7px 12px #111827a6,0 0 0 2px #0002;transform:translate(-50%,-50%) translateZ(calc(var(--height)*clamp(48px,12vw,80px) + clamp(24px,6vw,40px))) rotateX(calc(0deg - var(--board-tilt))) rotateY(calc(0deg - var(--board-yaw)));transform-style:preserve-3d;pointer-events:none}
+.pawn3d::before{content:"";position:absolute;left:17%;top:11%;width:31%;height:18%;border-radius:50%;background:linear-gradient(#fff,#ffffff80 55%,#ffffff08);filter:blur(1px);transform:rotate(-30deg);box-shadow:0 0 10px #fff9}
+.pawn3d::after{content:"";position:absolute;inset:5%;border:1px solid #ffffff65;border-radius:50%;box-shadow:inset -3px -4px 7px #03071280;pointer-events:none}
+.pawn-mark{position:relative;z-index:1;display:grid;place-items:center;width:48%;height:48%;border:1px solid #ffffffb0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#ffffff4d,transparent 58%),linear-gradient(145deg,#ffffff2b,#0509164d);box-shadow:inset 0 1px 4px #fff9,0 2px 5px #050916b0;color:#fff;font-size:clamp(11px,3vw,20px);font-weight:1000;line-height:1;text-shadow:0 1px 2px #000,0 2px 5px #000b;transform:translateZ(clamp(18px,5vw,30px));backface-visibility:hidden}
+.pawn3d.win{outline:3px solid #ffe16b;outline-offset:2px;box-shadow:0 0 15px #ffe16b,inset -5px -8px 12px #080c18a6,inset 3px 4px 8px #ffffff9e,0 5px 8px #11182788}
+.cube-grid button:focus-visible{outline:3px solid #ffe16b;outline-offset:2px}
+.cube-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:0 auto 8px;padding:0;list-style:none;font-size:12px;font-weight:800}
+.cube-legend li{padding:3px 7px;border-radius:20px;background:var(--card);box-shadow:0 2px 6px #0002}
+.cube-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px}
+.cube-controls small{font-size:12px;font-weight:700;opacity:.75}
+.cube-reset{width:34px;height:34px;border:2px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font:900 20px system-ui;line-height:1;touch-action:manipulation}
 .brand{margin:0 0 10px;font-family:"Avenir Next",system-ui,sans-serif}
 .brand .mark{display:block;width:min(52vw,27vh,260px);margin:0 auto 14px;filter:drop-shadow(0 14px 22px #0b102255)}
 .brand span{display:block;line-height:1;font-weight:800}
@@ -152,7 +172,7 @@ select{margin-top:8px!important;padding:7px!important}
 #games button{font-size:clamp(13px,3.6vw,21px)}#games svg{width:clamp(28px,11vw,72px);height:clamp(28px,11vw,72px);margin:0}
 #subjects button{font-size:clamp(11px,2.9vw,16px)}#subjects i{font-size:clamp(20px,6.8vw,44px);line-height:1.05}
 #subjects button.rand,#subjects button.rand:nth-child(n){grid-column:3;justify-self:stretch;width:auto;height:auto;min-height:0;background:linear-gradient(145deg,#232b45,#4a557d)}
-@media(min-width:600px){main{max-width:640px}}
+@media(min-width:600px){main{max-width:640px}#board{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:560px){
   main{max-width:920px;padding:6px 14px}
   .home{min-height:auto;gap:8px}
@@ -183,7 +203,7 @@ select{margin-top:8px!important;padding:7px!important}
 </section>
 </main>
 <script>
-const APP_VERSION="v1.0.7";
+const APP_VERSION="v1.2.0";
 const C=[["rouge","#e0364c"],["bleu","#2672e8"],["vert","#18945a"],["orange","#e8760c"],["violet","#8a45d1"],["rose","#d9388f"]];
 const P=[{c:0},{c:1}],$=id=>document.getElementById(id);
 $("ver").textContent=APP_VERSION;
@@ -197,10 +217,12 @@ let lang=0;
 const T=(...a)=>a[[0,1,2,1,1][lang]];
 const D={"Version":["Version","Bertsioa"],"Développé par :":["Developed by:","Garatzailea:"],"Combien de joueurs ?":["How many players?","Zenbat jokalari?"],"1 joueur":["1 player","Jokalari 1"],"2 joueurs":["2 players","2 jokalari"],"Les joueurs":["Players","Jokalariak"],"Suivant":["Next","Hurrengoa"],"Retour":["Back","Itzuli"],"Choisissez le jeu":["Choose the game","Aukeratu jokoa"],"Changer de jeu":["Change game","Aldatu jokoa"],"Manche suivante":["Next round","Hurrengo txanda"],"Accueil":["Home","Hasiera"],"Joueur ":["Player ","Jokalari "],
 " gagne !":[" wins!"," irabazle!"]," 1 point.":[" 1 point."," Puntu 1."],"Match nul":["Draw","Berdinketa"],"Au tour de ":["Turn: ","Txanda: "]," (paires : ":[" (pairs: "," (bikoteak: "],"3 manches gagnantes":["First to 3 wins","3 irabazi behar dira"],"Cachez l’écran. ":["Hide the screen. ","Ezkutatu pantaila. "],"Choix de ":["Choosing: ","Aukeratzen: "]," contre ":[" vs "," vs "],"Retirer ":["Remove ","Kendu "]," (la dernière fait perdre)":[" (last one loses)"," (azkena hartzen duenak galtzen du)"],"Défi de ":["Challenge: ","Erronka: "],"Bravo !":["Well done!","Oso ondo!"],"Raté, la réponse était ":["Wrong, the answer was ","Huts! Erantzuna: "]," 1 point pour ":[" 1 point for "," Puntu 1: "],"Défi suivant":["Next challenge","Hurrengo erronka"],", choisis le défi":[", choose the challenge",", aukeratu erronka"],"Aléatoire":["Random","Ausaz"],"Choisissez deux noms différents.":["Choose two different names.","Aukeratu bi izen desberdin."],
-"✊ Pierre":["✊ Rock","✊ Harria"],"✋ Feuille":["✋ Paper","✋ Papera"],"✌️ Ciseaux":["✌️ Scissors","✌️ Artaziak"],"Morpion":["Tic-tac-toe","Hiru lerroan"],"Puissance 4":["Connect Four","Lau lerroan"],"Memory":["Memory","Memoria"],"Pierre-feuille-ciseaux":["Rock paper scissors","Harria, papera, artaziak"],"Allumettes":["Matchsticks","Pospoloak"],"Nombre mystère":["Mystery number","Zenbaki ezkutua"],"Plus grand !":["Higher!","Handiagoa!"],"Plus petit !":["Lower!","Txikiagoa!"],
+"✊ Pierre":["✊ Rock","✊ Harria"],"✋ Feuille":["✋ Paper","✋ Papera"],"✌️ Ciseaux":["✌️ Scissors","✌️ Artaziak"],"Morpion":["Tic-tac-toe","Hiru lerroan"],"Morpion 3D":["3D Tic-tac-toe","3D hiru lerroan"],"Niveau ":["Level ","Maila "],"Puissance 4":["Connect Four","Lau lerroan"],"Memory":["Memory","Memoria"],"Pierre-feuille-ciseaux":["Rock paper scissors","Harria, papera, artaziak"],"Allumettes":["Matchsticks","Pospoloak"],"Nombre mystère":["Mystery number","Zenbaki ezkutua"],"Plus grand !":["Higher!","Handiagoa!"],"Plus petit !":["Lower!","Txikiagoa!"],
 "Maths":["Maths","Matematika"],"IA indisponible : pas de défi.":["AI unavailable: no challenge.","AA ez dago: erronkarik ez."],"Retirer":["Remove","Kendu"],"Retirer des réponses":["Remove answers","Kendu erantzunak"],"Points et carrés":["Dots and boxes","Puntuak eta laukiak"],"Reversi":["Reversi","Reversi"],"À toi de jouer":["Your turn","Zure txanda"],"MATCH NUL":["DRAW","BERDINKETA"],"GAGNANT":["WINNER","IRABAZLE"],"PERDANT":["LOSER","GALTZAILE"],"Réussi : +1 pour toi. Raté : +1 pour {o}.":["Right: +1 for you. Wrong: +1 for {o}.","Asmatu: +1 zuretzat. Huts: +1 {o}."],"Réussis pour marquer 1 point de plus.":["Answer right to score 1 extra point.","Asmatu beste puntu 1 lortzeko."],"Réussis pour bloquer : si tu rates, +1 pour {o}.":["Answer right to block: if wrong, +1 for {o}.","Asmatu blokeatzeko: huts eginez gero, +1 {o}."],"Question enregistrée : ":["Saved question: ","Gordetako galdera: "],"Nature":["Nature","Natura"],"Sport":["Sport","Kirola"],"Pas de point en plus.":["No extra point.","Punturik ez."],"🃏 Retirer une mauvaise réponse (−1 point)":["🃏 Remove a wrong answer (−1 point)","🃏 Kendu erantzun oker bat (−1 puntu)"],"Question en préparation…":["Preparing the question…","Galdera prestatzen…"],"Thème indisponible, question d’histoire : ":["Theme unavailable, history question: ","Gaia ez dago, historiako galdera: "],"Histoire":["History","Historia"],"Géographie":["Geography","Geografia"],"Orthographe":["Spelling","Ortografia"],"Biologie":["Biology","Biologia"],"Physique":["Physics","Fisika"],"Sport (règles)":["Sport (rules)","Kirola (arauak)"],"Géométrie":["Geometry","Geometria"]};
 const ES={"Version":"Versión","Développé par :":"Desarrollado por:","Combien de jugadores ?":"¿Cuántos jugadores?","1 jugador":"1 jugador","2 jugadores":"2 jugadores","Les jugadores":"Los jugadores","Suivant":"Siguiente","Retour":"Volver","Choisissez le jeu":"Elegid el juego","Changer de jeu":"Cambiar juego","Manche suivante":"Siguiente ronda","Accueil":"Inicio","Joueur ":"Jugador "," gagne !":" ¡gana!"," 1 point.":" 1 punto.","Match nul":"Empate","Au tour de ":"Turno de "," (paires : ":" (parejas: ","3 manches gagnantes":"Gana quien logre 3","Cachez l’écran. ":"Oculta la pantalla. "," contre ":" contra "," (la dernière fait perdre)":" (la última pierde)","Bravo !":"¡Muy bien!","Raté, la réponse était ":"Fallo, la respuesta era "," 1 point pour ":" 1 punto para ","Défi siguiente":"Siguiente reto",", choisis le défi":", elige el reto","Aléatoire":"Al azar","Choisissez dos noms diferentes.":"Elegid dos nombres distintos.","✊ Pierre":"✊ Piedra","✋ Feuille":"✋ Papel","✌️ Ciseaux":"✌️ Tijeras","Morpion":"Tres en raya","Puissance 4":"Cuatro en raya","Memory":"Memoria","Pierre-feuille-ciseaux":"Piedra, papel, tijera","Allumettes":"Cerillas","Nombre mystère":"Número secreto","Plus grand !":"¡Más alto!","Plus petit !":"¡Más bajo!","Points et carrés":"Puntos y cuadros","Reversi":"Reversi","Maths":"Mates","IA indisponible : pas de défi.":"IA no disponible: sin reto.","Histoire":"Historia","Géographie":"Geografía","Orthographe":"Ortografía","Nature":"Naturaleza","Physique":"Física","Sport":"Deporte","Géométrie":"Geometría","Retirer":"Quitar","Retirer des réponses":"Quitar respuestas","Pas de point en plus.":"Sin punto extra.","Question en preparación…":"Preparando la pregunta…","Question enregistrée : ":"Pregunta guardada: ","Thème indisponible, question d’histoire : ":"Tema no disponible: ","DÉFI match nul pour":"RETO de empate para","DÉFI offensif pour":"RETO ofensivo para","DÉFI défensif pour":"RETO defensivo para","+1 point":"+1 punto","0 point":"0 puntos","Pas de point":"Sin punto","+1 point pour {o}":"+1 punto para {o}"};
-Object.assign(D,{"DÉFI match nul pour":["DRAW CHALLENGE for","BERDINKETA ERRONKA"],"DÉFI offensif pour":["ATTACK CHALLENGE for","ERASO ERRONKA"],"DÉFI défensif pour":["DEFENCE CHALLENGE for","DEFENTSA ERRONKA"],"+1 point":["+1 point","+1 puntu"],"0 point":["0 points","0 puntu"],"Pas de point":["No point","Punturik ez"],"+1 point pour {o}":["+1 point for {o}","+1 puntu {o}"]});
+Object.assign(ES,{"Morpion 3D":"Tres en raya 3D","Niveau ":"Nivel ","Piles : 4 pions max":"Pilas: 4 fichas máximo"});
+Object.assign(ES,{"Glisse pour tourner le plateau":"Arrastra para girar el tablero","Réinitialiser la vue":"Restablecer vista"});
+Object.assign(D,{"Glisse pour tourner le plateau":["Drag to rotate the board","Arrastatu taula biratzeko"],"Réinitialiser la vue":["Reset view","Ikuspegia berrezarri"],"Piles : 4 pions max":["Stacks: 4 pieces max","Pilak: gehienez 4 pieza"],"DÉFI match nul pour":["DRAW CHALLENGE for","BERDINKETA ERRONKA"],"DÉFI offensif pour":["ATTACK CHALLENGE for","ERASO ERRONKA"],"DÉFI défensif pour":["DEFENCE CHALLENGE for","DEFENTSA ERRONKA"],"+1 point":["+1 point","+1 puntu"],"0 point":["0 points","0 puntu"],"Pas de point":["No point","Punturik ez"],"+1 point pour {o}":["+1 point for {o}","+1 puntu {o}"]});
 const tr=t=>lang===4?ES[t]??t:lang&&D[t]?D[t][lang===2?1:0]:t;
 const LV=()=>[L,L.map((_,i)=>"Grade "+(i+1)),["LH 1","LH 2","LH 3","LH 4","LH 5","LH 6","DBH 1","DBH 2","DBH 3","DBH 4","Batx. 1","Batx. 2"],L.map((_,i)=>"Grade "+(i+1)),["1.º Prim.","2.º Prim.","3.º Prim.","4.º Prim.","5.º Prim.","6.º Prim.","1.º ESO","2.º ESO","3.º ESO","4.º ESO","1.º Bach.","2.º Bach."]][lang];
 let queue=[],sol,timer;
@@ -343,12 +365,37 @@ function answer(v){
  $("next").hidden=!queue.length;$("next").textContent=tr("Défi suivant");$("again").disabled=!!queue.length;showScore();
 };
 $("next").onclick=ask;
-const WIN=["012","345","678","036","147","258","048","246"].map(l=>[...l].map(Number));
+const WIN3D=[];
+for(let z=0;z<4;z++)for(let y=0;y<4;y++)for(let x=0;x<4;x++)
+ for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  if(!dx&&!dy&&!dz)continue;
+  const first=[dz,dy,dx].find(v=>v!==0);
+  if(first<0)continue;
+  const ex=x+3*dx,ey=y+3*dy,ez=z+3*dz;
+  if(ex<0||ex>3||ey<0||ey>3||ez<0||ez>3)continue;
+  WIN3D.push(Array.from({length:4},(_,i)=>(z+i*dz)*16+(y+i*dy)*4+x+i*dx));
+ }
 function computer(){
- const free=cells.map((v,k)=>v===null?k:-1).filter(k=>k>=0);
- const find=j=>free.find(k=>WIN.some(l=>l.includes(k)&&l.every(i=>i===k||cells[i]===j)));
- let k=find(1);if(k===undefined&&Math.random()<.8)k=find(0);
- if(k===undefined)k=free.includes(4)&&Math.random()<.6?4:any(free);
+ const free=cells.map((_,k)=>canPlay(k)?k:-1).filter(k=>k>=0);
+ const find=j=>free.filter(k=>WIN3D.some(l=>l.includes(k)&&l.every(i=>i===k||cells[i]===j)));
+ let k=any(find(1));
+ if(k===undefined&&Math.random()<.12+.88*(+P[0].sel.value/11))k=any(find(0));
+ if(k===undefined&&Math.random()<.7*(1-(+P[0].sel.value/11)))k=any(free);
+ if(k===undefined){
+  const weights=[0,2,14,140],rank=cell=>{
+   cells[cell]=1;let value=0;
+   for(const line of WIN3D){
+    let own=0,opp=0;
+    for(const i of line){if(cells[i]===1)own++;else if(cells[i]===0)opp++}
+    if(own&&opp)continue;
+    if(own)value+=weights[own];
+    else if(opp)value-=weights[opp];
+   }
+   cells[cell]=null;return value;
+  };
+  const ranked=free.map(cell=>[cell,rank(cell)]),best=Math.max(...ranked.map(([,value])=>value));
+  k=any(ranked.filter(([,value])=>value===best).map(([cell])=>cell));
+ }
  play(k,true);
 }
 let last=[];
@@ -364,27 +411,86 @@ P.forEach(p=>{p.sel=document.createElement("select");p.sel.setAttribute("aria-la
 P.forEach(p=>{p.av=document.createElement("div");p.av.className="av";p.box.querySelector("legend").after(p.av);p.input.addEventListener("input",()=>paint())});
 function paint(){P.forEach((p,i)=>{p.av.textContent=label(p.input.value.trim(),i);p.av.style.background=C[p.c][1];p.box.style.borderColor=C[p.c][1];p.input.style.color=C[p.c][1];if(solo()&&P[0].c===P[1].c)P[1].c=(P[0].c+1)%6;p.btns.forEach((b,k)=>{b.setAttribute("aria-pressed",k===p.c);b.disabled=!solo()&&k===P[1-i].c})})}
 function name(el,p){el.textContent=p.name;el.style.color=C[p.c][1]}
-function round(){clearTimeout(timer);queue=[];last=[];$("quiz").hidden=true;$("again").disabled=false;cells=Array(9).fill(null);over=false;turn=first;first=1-first;draw();auto()}
+function round(){clearTimeout(timer);queue=[];last=[];$("quiz").hidden=true;$("again").disabled=false;cells=Array(64).fill(null);over=false;turn=first;first=1-first;draw();auto()}
 function auto(){if(solo()&&turn===1&&!over)timer=setTimeout(computer,500)}
+function topCell(column){for(let z=0;z<4;z++){const k=z*16+column;if(cells[k]===null)return k}return-1}
+function canPlay(k){return Number.isInteger(k)&&k>=0&&k<64&&topCell(k%16)===k}
+const qMultiply=(a,b)=>[
+ a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
+ a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],
+ a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
+ a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]
+];
+const qUnit=q=>{const n=Math.hypot(...q)||1;return q.map(v=>v/n)};
+const qAxis=(x,y,z,a)=>[x*Math.sin(a/2),y*Math.sin(a/2),z*Math.sin(a/2),Math.cos(a/2)];
+let boardYaw=0,boardTilt=45;
+function applyBoardRotation(stack){
+ stack.style.setProperty("--board-yaw",boardYaw+"deg");stack.style.setProperty("--board-tilt",boardTilt+"deg");
+ const orientation=qUnit(qMultiply(qAxis(0,1,0,boardYaw*Math.PI/180),qAxis(1,0,0,boardTilt*Math.PI/180)));
+ const[x,y,z,w]=orientation;
+ const xx=x*x,yy=y*y,zz=z*z,xy=x*y,xz=x*z,yz=y*z,wx=w*x,wy=w*y,wz=w*z;
+ stack.style.transform=`translate(-50%,-50%) matrix3d(${1-2*(yy+zz)},${2*(xy+wz)},${2*(xz-wy)},0,${2*(xy-wz)},${1-2*(xx+zz)},${2*(yz+wx)},0,${2*(xz+wy)},${2*(yz-wx)},${1-2*(xx+yy)},0,0,0,0,1)`;
+}
+function enableBoardRotation(viewport,stack){
+ viewport.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;
+  boardDrag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:boardYaw,tilt:boardTilt,moved:false,viewport,stack};
+ });
+}
+let boardDrag=null;
+window.addEventListener("pointermove",e=>{
+ const d=boardDrag;if(!d||e.pointerId!==d.id)return;
+ const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(dx,dy)<5)return;
+ d.moved=true;d.viewport.classList.add("dragging");e.preventDefault();
+ boardYaw=d.yaw+dx;boardTilt=Math.max(30,Math.min(68,d.tilt-dy*.55));applyBoardRotation(d.stack);
+});
+const stopBoardDrag=e=>{if(!boardDrag||e.pointerId!==boardDrag.id)return;boardDrag.viewport.classList.remove("dragging");boardDrag=null};
+window.addEventListener("pointerup",stopBoardDrag);window.addEventListener("pointercancel",stopBoardDrag);
 function draw(win=[]){
  showScore();
- $("board").replaceChildren(...cells.map((v,k)=>{
-  const b=document.createElement("button");b.setAttribute("aria-label",v===null?"Case "+(k+1)+" libre":P[v].name);
-  if(v!==null){const m=document.createElement("span");m.className="pawn";m.textContent=label(P[v].name,v);b.style.color=m.style.background=C[P[v].c][1];b.append(m)}
-  if(win.includes(k))b.classList.add("win");
-  b.onclick=()=>play(k);return b}));
+ const viewport=document.createElement("div");viewport.className="cube-viewport";
+ const stack=document.createElement("div");stack.className="cube-stack";
+ applyBoardRotation(stack);enableBoardRotation(viewport,stack);
+ const grid=document.createElement("div");grid.className="cube-grid";grid.setAttribute("aria-label","Grille 4 par 4");
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const column=y*4+x,b=document.createElement("button");
+  let height=0;while(height<4&&cells[height*16+column]!==null)height++;
+  b.disabled=height===4;
+  b.setAttribute("aria-label",height?`Case ${column+1}, pile de ${height} pions`:`Case ${column+1}, pile vide`);
+  if(win.some(k=>k%16===column))b.classList.add("win");
+  for(let z=0;z<height;z++){
+   const k=z*16+column,owner=cells[k],piece=document.createElement("span");
+   piece.className="pawn3d";piece.style.setProperty("--height",z);piece.style.setProperty("--pawn-color",C[P[owner].c][1]);
+   if(win.includes(k))piece.classList.add("win");
+   const face=document.createElement("span");face.className="pawn-mark";face.textContent=label(P[owner].name,owner);piece.append(face);
+   b.append(piece);
+  }
+  const k=height*16+column;b.onclick=()=>{if(height<4)play(k)};
+  grid.append(b);
+ }
+ stack.append(grid);
+ viewport.append(stack);
+ const legend=document.createElement("ol");legend.className="cube-legend";
+ const pileLabel=document.createElement("li");pileLabel.textContent=tr("Piles : 4 pions max");legend.append(pileLabel);
+ const controls=document.createElement("div");controls.className="cube-controls";
+ const hint=document.createElement("small");hint.textContent=tr("Glisse pour tourner le plateau");
+ const reset=document.createElement("button");reset.type="button";reset.className="cube-reset";reset.textContent="↻";reset.setAttribute("aria-label",tr("Réinitialiser la vue"));
+ reset.onclick=()=>{boardYaw=0;boardTilt=45;applyBoardRotation(stack)};
+ controls.append(hint,reset);
+ $("board").replaceChildren(viewport,legend,controls);
  if(!over)turnText();
 }
 function play(k,isBot){
- if(over||cells[k]!==null||(solo()&&turn===1&&!isBot))return;
+ if(over||!canPlay(k)||(solo()&&turn===1&&!isBot))return;
  cells[k]=turn;
- const w=WIN.find(l=>l.every(i=>cells[i]===turn)),full=!cells.includes(null);
+ const w=WIN3D.find(l=>l.every(i=>cells[i]===turn)),full=!cells.includes(null);
  if(w){over=true;draw(w);finish(turn)}
  else if(full){over=true;draw();finish(null)}
  else{turn=1-turn;draw();auto()}
 }
 
-const G=[["❌⭕","Morpion"],["🔴🟡","Puissance 4"],["🃏","Memory"],["✊✋","Pierre-feuille-ciseaux"],["🔥","Allumettes"],["🎯","Nombre mystère"],["▫️","Points et carrés"],["⚫","Reversi"]];
+const G=[["❌⭕","Morpion 3D"],["🔴🟡","Puissance 4"],["🃏","Memory"],["✊✋","Pierre-feuille-ciseaux"],["🔥","Allumettes"],["🎯","Nombre mystère"],["▫️","Points et carrés"],["⚫","Reversi"]];
 function showScore(){
  $("score").replaceChildren(...P.map((p,i)=>{const e=document.createElement("div");e.className="team";e.style.setProperty("--c",C[p.c][1]);
   for(const[tag,t]of[["i",label(p.name,i)],["span",p.name],["b",score[i]]]){const x=document.createElement(tag);x.textContent=t;e.append(x)}return e}));
@@ -596,11 +702,26 @@ $("again").onclick=newRound;
 $("reset").onclick=()=>show("s3");
 paint();
 sampler.then(x=>ai=!!x||hasProxy());
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator){
+ let refreshing=false;
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(error=>console.error("Service worker update failed:",error));
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  if(refreshing)return;
+  refreshing=true;
+  location.reload();
+ });
+}
 const RULES=[["Les règles","Gagner la manche rapporte 1 point.","Le gagnant répond à un défi : réussi, il transforme et marque 1 point de plus.","Le perdant répond aussi : réussi, rien ne change ; raté, l’adversaire marque 1 point.","Match nul : chacun a un défi ; réussi, +1 pour soi ; raté, +1 pour l’adversaire.","Joker : retirer 1, 2 ou 3 mauvaises réponses coûte autant de points, une seule fois par défi.","Contre l’ordinateur, seul le joueur a des défis.","Le joueur qui commence choisit le thème."],
 ["Rules","Winning the round gives 1 point.","The winner takes a challenge: if right, 1 extra point.","The loser takes one too: if right, nothing changes; if wrong, the opponent gets 1 point.","Draw: each takes a challenge; right, +1 for you; wrong, +1 for the opponent.","Joker: removing 1, 2 or 3 wrong answers costs as many points, once per challenge.","Against the computer, only you get challenges.","The starting player picks the theme."],
 ["Arauak","Txanda irabazteak puntu 1 ematen du.","Irabazleak erronka du: asmatuz gero, beste puntu 1.","Galtzaileak ere bai: asmatuz gero, ezer ez; huts eginez gero, aurkariak puntu 1.","Berdinketa: bakoitzak erronka bat; asmatu, +1 zuretzat; huts, +1 aurkariarentzat.","Jokerra: 1, 2 edo 3 erantzun oker kentzeak hainbat puntu balio du, erronka bakoitzean behin.","Ordenagailuaren aurka, zuk bakarrik dituzu erronkak.","Hasten denak aukeratzen du gaia."]];
 RULES[3]=RULES[1];RULES[4]=["Reglas","Ganar la ronda da 1 punto.","El ganador responde a un reto: si acierta, suma 1 punto más.","El perdedor también: si acierta, nada cambia; si falla, el rival suma 1 punto.","Empate: cada uno tiene un reto; acierto, +1 para ti; fallo, +1 para el rival.","Comodín: quitar 1, 2 o 3 respuestas erróneas cuesta esos puntos, una vez por reto.","Contra el ordenador, solo tú tienes retos.","Quien empieza elige el tema."];
+RULES.forEach((rules,i)=>{if(i===3)return;rules.push([
+ "Au morpion 3D, la grille 4×4 permet d’empiler jusqu’à 4 pions par case. Pose un pion sur la case choisie, même si un pion s’y trouve déjà, pour monter la pile. Aligne 4 de tes pions dans l’espace ; l’ordinateur devient plus stratégique selon le niveau scolaire choisi.",
+ "In 3D tic-tac-toe, the 4×4 grid lets you stack up to 4 pieces in each square. Place a piece on top of an existing piece to build the stack. Line up 4 of your pieces in space; the computer gets more strategic with the selected school grade.",
+ "3D hiru lerroan, 4×4 taulako gelaxka bakoitzean 4 pieza pila daitezke. Jarri pieza bat lehendik dagoen beste baten gainean, pila osatzeko. Lerrokatu zure 4 pieza espazioan; ordenagailua estrategikoagoa da aukeratutako ikasmailaren arabera.",
+ "In 3D tic-tac-toe, the 4×4 grid lets you stack up to 4 pieces in each square. Place a piece on top of an existing piece to build the stack. Line up 4 of your pieces in space; the computer gets more strategic with the selected school grade.",
+ "En el tres en raya 3D, la cuadrícula 4×4 permite apilar hasta 4 fichas en cada casilla. Coloca una ficha encima de otra para formar la pila. Alinea 4 fichas tuyas en el espacio; el ordenador juega de forma más estratégica según el curso elegido."
+][i])});
 $("info").onclick=()=>{const[t,...l]=RULES[lang];$("rt").textContent=t;$("rules").replaceChildren(...[...l,tr("IA indisponible : pas de défi.")].map(x=>{const e=document.createElement("li");e.textContent=x;return e}));show("s5")};
 const M=document.querySelector("main");
 function fit(){M.style.zoom=1;const c=getComputedStyle(document.documentElement);const vh=(visualViewport?.height||innerHeight)-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);M.style.zoom=Math.min(1,Math.max(.65,vh/Math.max(1,M.scrollHeight)))}
